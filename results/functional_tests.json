@@ -1,0 +1,1328 @@
+{
+  "T01": {
+    "id": "T01",
+    "title": "Documents only",
+    "question": "When was the Great Mosque of Kairouan built?",
+    "expected": "Only the document agent, answer with AD 670 and page numbers",
+    "status": "search",
+    "answer": "The Great Mosque of Kairouan was originally erected in AD 670 [1][2], though the original version was completely destroyed, and most of what stands today was built by the Aghabids in the 9th century [1]. It has also been rebuilt several times since its original construction in the 7th century [3].",
+    "agents": [
+      "documents"
+    ],
+    "sources": [
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 4",
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 2",
+      "Tunisia-10-21.pdf, page 5"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 39.6,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T14:53:38",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "When was the Great Mosque of Kairouan built?",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "history and construction date of the Great Mosque of Kairouan",
+            "reason": "The travel guides contain historical information about monuments like the Great Mosque of Kairouan."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "history and construction date of the Great Mosque of Kairouan",
+        "found": 4,
+        "kept": 3,
+        "comment": "The results provide facts about the history and construction dates of the Great Mosque of Kairouan."
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 3
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T02": {
+    "id": "T02",
+    "title": "SQL only",
+    "question": "Which region has the most activities, and how many?",
+    "expected": "Only the SQL agent, North-East with 9 activities",
+    "status": "search",
+    "answer": "The region with the most activities is the North-East, with a total of 9 activities [1].",
+    "agents": [
+      "sql"
+    ],
+    "sources": [
+      "tourism.db"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 16.0,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:04:43",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "Which region has the most activities, and how many?",
+        "tasks": [
+          {
+            "agent": "sql",
+            "query": "Which region has the highest number of activities and what is the count?",
+            "reason": "The database contains information about regions and activities to count and compare them."
+          }
+        ]
+      },
+      {
+        "step": "sql",
+        "query": "Which region has the highest number of activities and what is the count?",
+        "attempts": [
+          {
+            "sql": "SELECT regions.name, COUNT(activities.activity_id) AS activity_count FROM regions JOIN destinations ON regions.region_id = destinations.region_id JOIN activities ON destinations.destination_id = activities.destination_id GROUP BY regions.region_id, regions.name ORDER BY activity_count DESC LIMIT 1",
+            "error": null,
+            "rows": 1
+          }
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 1
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T03": {
+    "id": "T03",
+    "title": "Web only",
+    "question": "What tourism events or festivals are planned in Tunisia in January 2027?",
+    "expected": "Only the web agent, answer in English with URLs",
+    "status": "search",
+    "answer": "In January 2027, Tunisia will host the Tunisia Destination Forum & Marketplace 2027, the 15th Tunis City Book Fair, and the \"Wild Frequency\" event, alongside the peak season for desert treks and bivouacs [1][2][4].\n\nDetails of the events planned in January 2027 include:\n* **Tunisia Destination Forum & Marketplace 2027:** Taking place on January 27–28 at the Cité de la Culture in Tunis to showcase cultural, natural, and heritage tourism experiences to international travel buyers [2].\n* **15th Tunis City Book Fair:** Runs through January 3, 2027, along Avenue Habib Bourguiba, featuring over 80 publishers and workshops [4].\n* **Wild Frequency (by Auren Community):** Scheduled for January 14–17, 2027, at Dar El Kram in Tabarka [4].\n* **Desert activities:** Although there are few major festivals in January, it is considered the ideal season for the desert, with treks and desert camps in full swing in Douz and Tozeur [1][3].",
+    "agents": [
+      "web"
+    ],
+    "sources": [
+      "https://www.tunisia-explore.com/fr/festivals",
+      "https://www.breakingtravelnews.com/news/article/tunisia-targets-international-buyers-with-2027-alternative-tourism-forum",
+      "https://www.tunisia-explore.com/festivals",
+      "https://www.instagram.com/popular/tunisia-events"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 36.3,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:05:20",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "What tourism events or festivals are planned in Tunisia in January 2027?",
+        "tasks": [
+          {
+            "agent": "web",
+            "query": "tourism events festivals Tunisia January 2027",
+            "reason": "The web agent is needed to find current and upcoming events scheduled for January 2027."
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "tourism events festivals Tunisia January 2027",
+        "found": 5,
+        "kept": 4,
+        "comment": "Found January 2027 tourism events including desert season, the alternative tourism forum, and music festivals.",
+        "blocked": 0,
+        "urls": [
+          "https://www.tunisia-explore.com/fr/festivals",
+          "https://www.breakingtravelnews.com/news/article/tunisia-targets-international-buyers-with-2027-alternative-tourism-forum",
+          "https://www.tunisia-explore.com/festivals",
+          "https://www.instagram.com/popular/tunisia-events",
+          "https://oazis.app/en/whats-on/tunis/january-2027"
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 4
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T04": {
+    "id": "T04",
+    "title": "Documents + SQL",
+    "question": "When was the Great Mosque of Kairouan built, and how many activities does the database list in Kairouan?",
+    "expected": "Both agents, AD 670 and 1 activity",
+    "status": "search",
+    "answer": "The original version of the Great Mosque of Kairouan was erected in AD 670, though it was completely destroyed and mostly rebuilt by the Aghabids in the 9th century, as well as rebuilt several times since its original construction [1][3]. The database lists 1 activity in Kairouan [4].",
+    "agents": [
+      "documents",
+      "sql"
+    ],
+    "sources": [
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 4",
+      "Tunisia-10-21.pdf, page 5",
+      "tourism.db"
+    ],
+    "rounds": 1,
+    "llm_calls": 6,
+    "seconds": 32.9,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:05:53",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "When was the Great Mosque of Kairouan built, and how many activities does the database list in Kairouan?",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "history of the Great Mosque of Kairouan construction date",
+            "reason": "Find the construction date of the Great Mosque of Kairouan from travel guides."
+          },
+          {
+            "agent": "sql",
+            "query": "How many activities are listed in Kairouan?",
+            "reason": "Count the number of activities listed in Kairouan in the database."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "history of the Great Mosque of Kairouan construction date",
+        "found": 4,
+        "kept": 3,
+        "comment": "Results provide details on the original construction date of AD 670 and subsequent rebuilding by the Aghabids."
+      },
+      {
+        "step": "sql",
+        "query": "How many activities are listed in Kairouan?",
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM activities AS T1 JOIN destinations AS T2 ON T1.destination_id = T2.destination_id WHERE T2.name = 'Kairouan'",
+            "error": null,
+            "rows": 1
+          }
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 4
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T05": {
+    "id": "T05",
+    "title": "Documents + Web",
+    "question": "What do the guides say about the Bardo Museum, and what are its current opening hours?",
+    "expected": "Both agents, mosaics from the guides and opening hours from the web",
+    "status": "search",
+    "answer": "The guides describe the Bardo Museum as a superb and world-famous attraction housed inside an old 18th-century Beylical palace [1][2][3][4]. It is noted as the first museum founded in Africa and features extensive collections of sculptures and the world's largest collection of Roman mosaics (often referred to as \"rugs in stone\"), with its earliest Punic exhibits dating back to the 7th century B.C. [1][3][4]. \n\n**Current Opening Hours:**\nThe museum is open Tuesday through Sunday and closed on Mondays [8][9]. Its seasonal hours are approximately 9:00 to 17:00 in the summer and 9:30 to 16:30 during the rest of the year, though hours can be shorter during Ramadan and public holidays [8][9]. Additionally, sources advise confirming that the museum is currently open before planning a visit, as access and the opening of specific galleries have been intermittent [5][8][9].",
+    "agents": [
+      "documents",
+      "web"
+    ],
+    "sources": [
+      "Tunisia-10-21.pdf, page 5",
+      "tunisia.pdf, page 5",
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 2",
+      "Tunisia-10-21.pdf, page 4",
+      "https://departly.co.uk/to/tunisia/bardo-museum",
+      "https://carthagemagazine.com/bardo-national-museum",
+      "https://www.trodly.com/tunisia/destination-7408/bardo-museum"
+    ],
+    "rounds": 1,
+    "llm_calls": 6,
+    "seconds": 49.6,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:06:42",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "What do the guides say about the Bardo Museum, and what are its current opening hours?",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "Bardo Museum history and collections",
+            "reason": "To find what the travel guides say about the Bardo Museum."
+          },
+          {
+            "agent": "web",
+            "query": "Bardo Museum Tunisia current opening hours and ticket prices",
+            "reason": "To check the current opening hours of the Bardo Museum."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "Bardo Museum history and collections",
+        "found": 4,
+        "kept": 4,
+        "comment": "Found information regarding the Bardo Museum's palace location, history, and extensive mosaic collections."
+      },
+      {
+        "step": "web",
+        "query": "Bardo Museum Tunisia current opening hours and ticket prices",
+        "found": 5,
+        "kept": 5,
+        "comment": "Found details on the Bardo Museum opening hours, closure days, and ticket prices.",
+        "blocked": 0,
+        "urls": [
+          "https://departly.co.uk/to/tunisia/bardo-museum",
+          "https://hobletsonthego.com/where-weve-been/africa/tunisia/bardo-museum",
+          "https://www.mosaicnorthafrica.com/portfolio/bardo-museum",
+          "https://carthagemagazine.com/bardo-national-museum",
+          "https://www.trodly.com/tunisia/destination-7408/bardo-museum"
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 9
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T06": {
+    "id": "T06",
+    "title": "SQL + Web",
+    "question": "Which destinations does the database list in the South-West, and what is the latest tourism news about them?",
+    "expected": "Both agents, Tozeur and Douz from the database, news from the web",
+    "status": "search",
+    "answer": "The database lists Tozeur and Douz as destinations in the South-West region [1]. \n\nThe latest tourism news regarding these destinations is that in 2025 and early 2026, TUI planned and confirmed a new desert resort in Tozeur as part of ramping up its African pipeline and expanding its portfolio into Sahara-focused experiences [4]. Additionally, sources from January 2026 highlight Tozeur and the southern region as ideal winter destinations during the school winter break [2], noting Tozeur's architecture, palm oases, and date production, as well as Douz's role as the \"Gateway to the Sahara\" known for camel rides and producing high-quality dates [2][3].",
+    "agents": [
+      "sql",
+      "web"
+    ],
+    "sources": [
+      "tourism.db",
+      "https://www.aljazeera.net/travel/2026/1/16/%D9%88%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%B4%D8%AA%D8%A7%D8%A1-%D8%A7%D9%84%D8%AF%D8%A7%D9%81%D8%A6%D8%A9-%D8%A7%D9%83%D8%AA%D8%B4%D9%81-%D9%83%D9%86%D9%88%D8%B2-%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8",
+      "https://aljazeera.net/travel/2026/1/24/%D8%A7%D9%83%D8%AA%D8%B4%D9%81-%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8-%D8%A7%D9%84%D8%AA%D9%88%D9%86%D8%B3%D9%8A-%D8%B1%D8%AD%D9%84%D8%A9-%D9%85%D8%AB%D9%8A%D8%B1%D8%A9-%D9%81%D9%8A",
+      "https://www.thetraveler.org/tui-bets-big-on-tunisia-as-tourism-surges-past-11-million"
+    ],
+    "rounds": 1,
+    "llm_calls": 6,
+    "seconds": 36.2,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:07:18",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "Which destinations does the database list in the South-West, and what is the latest tourism news about them?",
+        "tasks": [
+          {
+            "agent": "sql",
+            "query": "List destinations in the South-West region",
+            "reason": "To retrieve the destinations listed in the database for the South-West region."
+          },
+          {
+            "agent": "web",
+            "query": "Latest tourism news about destinations in southwest Tunisia",
+            "reason": "To check for current updates and recent news regarding tourism in the South-West."
+          }
+        ]
+      },
+      {
+        "step": "sql",
+        "query": "List destinations in the South-West region",
+        "attempts": [
+          {
+            "sql": "SELECT destinations.name, destinations.type, destinations.description FROM destinations JOIN regions ON destinations.region_id = regions.region_id WHERE regions.name = 'South-West'",
+            "error": null,
+            "rows": 2
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "Latest tourism news about destinations in southwest Tunisia",
+        "found": 5,
+        "kept": 3,
+        "comment": "Found recent travel news and updates about destinations in southwest Tunisia like Tozeur and Douz.",
+        "blocked": 0,
+        "urls": [
+          "https://www.aljazeera.net/travel/2026/1/16/%D9%88%D8%AC%D9%87%D8%A9-%D8%A7%D9%84%D8%B4%D8%AA%D8%A7%D8%A1-%D8%A7%D9%84%D8%AF%D8%A7%D9%81%D8%A6%D8%A9-%D8%A7%D9%83%D8%AA%D8%B4%D9%81-%D9%83%D9%86%D9%88%D8%B2-%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8",
+          "https://www.travelandtourworld.com/news/article/p7xbg9ywhg78",
+          "https://www.nomadlawyer.org/tunisia-tourism-revenue-growth-uk-overtakes-france-spending-surge-2026",
+          "https://aljazeera.net/travel/2026/1/24/%D8%A7%D9%83%D8%AA%D8%B4%D9%81-%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8-%D8%A7%D9%84%D8%AA%D9%88%D9%86%D8%B3%D9%8A-%D8%B1%D8%AD%D9%84%D8%A9-%D9%85%D8%AB%D9%8A%D8%B1%D8%A9-%D9%81%D9%8A",
+          "https://www.thetraveler.org/tui-bets-big-on-tunisia-as-tourism-surges-past-11-million"
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 4
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T07": {
+    "id": "T07",
+    "title": "Documents + SQL + Web",
+    "question": "About El Jem: what do the guides say, which activities does the database list, and what is the recent news?",
+    "expected": "The three agents",
+    "status": "search",
+    "answer": "Guides describe El Jem as an extraordinary site featuring the largest, most spectacular, and best-preserved Roman amphitheater in North Africa (with about 30,000 seats), a UNESCO World Heritage Site, and a museum housing lovely mosaics [2][3]. The database lists visiting the El Jem amphitheatre (a Roman amphitheatre with about 30,000 seats) as an available cultural activity [4]. Recent news reports that the iconic El Jem amphitheatre is being reimagined for the digital age through a new immersive platform unveiled in Tunis on April 8 as part of a cultural cooperation project between Tunisia and the United States [8]. Additionally, the International Festival of Symphonic Music at El Jem is preparing for its 2027 edition (scheduled from July 3 to August 14, 2027) after concluding its 39th edition [5].",
+    "agents": [
+      "documents",
+      "sql",
+      "web"
+    ],
+    "sources": [
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 5",
+      "Tunisia-10-21.pdf, page 3",
+      "tourism.db",
+      "https://www.tunisiaonline.com/el-jem-symphonic-music-festival",
+      "https://www.thearabweekly.com/el-jem-amphitheatre-goes-digital-tunisia-us-heritage-project"
+    ],
+    "rounds": 1,
+    "llm_calls": 7,
+    "seconds": 26.8,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:07:53",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "About El Jem: what do the guides say, which activities does the database list, and what is the recent news?",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "El Jem history and amphitheatre",
+            "reason": "The user wants to know what the travel guides say about El Jem."
+          },
+          {
+            "agent": "sql",
+            "query": "What activities are available in El Jem?",
+            "reason": "The user wants to know which activities the database lists for El Jem."
+          },
+          {
+            "agent": "web",
+            "query": "El Jem recent news and events Tunisia",
+            "reason": "The user wants to know the recent news regarding El Jem."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "El Jem history and amphitheatre",
+        "found": 4,
+        "kept": 3,
+        "comment": "Found useful historical and amphitheatre details about El Jem in the search results."
+      },
+      {
+        "step": "sql",
+        "query": "What activities are available in El Jem?",
+        "attempts": [
+          {
+            "sql": "SELECT activities.name, activities.category, activities.description FROM activities JOIN destinations ON activities.destination_id = destinations.destination_id WHERE destinations.name = 'El Jem'",
+            "error": null,
+            "rows": 1
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "El Jem recent news and events Tunisia",
+        "found": 5,
+        "kept": 4,
+        "comment": "Found recent news and festival details regarding El Jem in Tunisia.",
+        "blocked": 0,
+        "urls": [
+          "https://www.tunisiaonline.com/el-jem-symphonic-music-festival",
+          "https://timesoftunis-1.ghost.io/tag/culture",
+          "https://www.tuniride.com/en/news/evenements-en-tunisie-festivals-fetes-et-manifestations-a-ne-pas-manquer",
+          "https://tmo-mag.com.tn/37th-el-jem-international-symphony-music-festival",
+          "https://www.thearabweekly.com/el-jem-amphitheatre-goes-digital-tunisia-us-heritage-project"
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 8
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T08": {
+    "id": "T08",
+    "title": "Several searches",
+    "question": "Compare Dougga and Bulla Regia: history, main monuments, and number of activities in the database.",
+    "expected": "At least 2 searches, both sites covered",
+    "status": "search",
+    "answer": "Dougga and Bulla Regia both feature one activity in the database [5]. \n\n**History:**\n* **Dougga:** It originated as a prehistoric Libyan settlement, became a capital town of the Libyan king Massinisa in the second century BC, and was thoroughly Punicised [1]. During the Roman period, it was attached to the administrative district of Carthage and served as the center of Medjerda valley farming estates, representing a fusion of Libyan, Punic, and Roman cultures [1]. It is also known as ancient Thugga and is a UNESCO World Heritage Site [3].\n* **Bulla Regia:** It is a unique and very well-preserved Roman city located in an area that remains relatively undeveloped with fertile farmland [2][4].\n\n**Main Monuments:**\n* **Dougga:** Its main monuments include a theater accommodating nearly 3,500 people, the Temple of Saturn (with a pre-Roman sanctuary dedicated to Baal underneath), the Temples of Augustan Piety and Mercury, and the Capitol dedicated to Jupiter, Juno, Minerva, and co-emperors Marcus Aurelius and Lucius Verus [3].\n* **Bulla Regia:** Its main features are underground Roman villas with well-preserved mosaic floors, a Roman forum, a public basilica, a 2nd-century theater, and the Temple of Apollo (the oldest extant structure on the site) [2][4].",
+    "agents": [
+      "documents",
+      "sql"
+    ],
+    "sources": [
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 3",
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 3",
+      "Tunisia-10-21.pdf, page 5",
+      "Tunisia-10-21.pdf, page 4",
+      "tourism.db"
+    ],
+    "rounds": 1,
+    "llm_calls": 6,
+    "seconds": 40.9,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:08:34",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "Compare Dougga and Bulla Regia: history, main monuments, and number of activities in the database.",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "history and main monuments of Dougga and Bulla Regia",
+            "reason": "The document agent provides detailed information on history and archaeological monuments of archaeological sites."
+          },
+          {
+            "agent": "sql",
+            "query": "number of activities for Dougga and Bulla Regia",
+            "reason": "The sql agent is needed to count the number of activities for these destinations."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "history and main monuments of Dougga and Bulla Regia",
+        "found": 4,
+        "kept": 4,
+        "comment": "Found historical details and main monuments for both Dougga and Bulla Regia."
+      },
+      {
+        "step": "sql",
+        "query": "number of activities for Dougga and Bulla Regia",
+        "attempts": [
+          {
+            "sql": "SELECT destinations.name AS destination_name, COUNT(activities.activity_id) AS number_of_activities FROM destinations JOIN activities ON destinations.destination_id = activities.destination_id WHERE destinations.name IN ('Dougga', 'Bulla Regia') GROUP BY destinations.name",
+            "error": null,
+            "rows": 2
+          }
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 5
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T09": {
+    "id": "T09",
+    "title": "Joins and aggregations",
+    "question": "For each region, give the number of destinations, activities and UNESCO sites in the database.",
+    "expected": "Query with JOIN and COUNT, North-East: 5 destinations, 9 activities, 4 UNESCO sites",
+    "status": "search",
+    "answer": "Here is the number of destinations, activities, and UNESCO sites for each region in the database:\n\n* **Centre-East**: 3 destinations, 4 activities, and 2 UNESCO sites [1].\n* **Centre-West**: 1 destination, 1 activity, and 1 UNESCO site [1].\n* **North-East**: 5 destinations, 9 activities, and 4 UNESCO sites [1].\n* **North-West**: 3 destinations, 2 activities, and 2 UNESCO sites [1].\n* **South-East**: 2 destinations, 3 activities, and 1 UNESCO site [1].\n* **South-West**: 2 destinations, 3 activities, and 0 UNESCO sites [1].",
+    "agents": [
+      "sql"
+    ],
+    "sources": [
+      "tourism.db"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 18.1,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:08:59",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "For each region, give the number of destinations, activities and UNESCO sites in the database.",
+        "tasks": [
+          {
+            "agent": "sql",
+            "query": "Count destinations, activities, and UNESCO sites for each region",
+            "reason": "The database contains regions, destinations, and activities which can be counted and grouped by region."
+          }
+        ]
+      },
+      {
+        "step": "sql",
+        "query": "Count destinations, activities, and UNESCO sites for each region",
+        "attempts": [
+          {
+            "sql": "SELECT r.name AS region_name, COUNT(DISTINCT d.destination_id) AS destination_count, COUNT(DISTINCT a.activity_id) AS activity_count, COUNT(DISTINCT CASE WHEN d.unesco_year IS NOT NULL THEN d.destination_id END) AS unesco_count FROM regions r LEFT JOIN destinations d ON r.region_id = d.region_id LEFT JOIN activities a ON d.destination_id = a.destination_id GROUP BY r.region_id, r.name",
+            "error": null,
+            "rows": 6
+          }
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 1
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T10": {
+    "id": "T10",
+    "title": "Current and documentary information",
+    "question": "How many UNESCO World Heritage sites does Tunisia have today, and how many did the 2021 guide mention?",
+    "expected": "7 cultural sites in the guide (it gives no other total), 10 today",
+    "status": "search",
+    "answer": "Tunisia today has 9 UNESCO World Heritage sites [1][2]. The provided 2021 guide mentions specific UNESCO World Heritage sites such as Dougga, Kairouan, and El Djem [8][9], but it does not state the total number of sites. \n\nSpecifically, Tunisia boasts nine sites consisting of eight cultural sites and one natural site (Ichkeul National Park) [1].",
+    "agents": [
+      "web",
+      "documents",
+      "documents",
+      "documents"
+    ],
+    "sources": [
+      "https://www.independent.co.ug/top-10-african-countries-on-the-unesco-world-heritage-sites-list",
+      "https://www.etaxi.tn/en/blog/unesco-heritage-sites-tunisia-complete-guide",
+      "Tunisia-10-21.pdf, page 5",
+      "Tunisia-10-21.pdf, page 5"
+    ],
+    "rounds": 3,
+    "llm_calls": 10,
+    "seconds": 45.6,
+    "passed": false,
+    "failures": [
+      "not in the answer: 7 / seven",
+      "not in the answer: 10 / ten"
+    ],
+    "date": "2026-12-30T15:00:42",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "How many UNESCO World Heritage sites does Tunisia have today, and how many did the 2021 guide mention?",
+        "tasks": [
+          {
+            "agent": "web",
+            "query": "How many UNESCO World Heritage sites are in Tunisia currently",
+            "reason": "To find the current number of UNESCO World Heritage sites in Tunisia today."
+          },
+          {
+            "agent": "documents",
+            "query": "UNESCO World Heritage sites list and number",
+            "reason": "To check how many UNESCO World Heritage sites were mentioned in the 2021 guide."
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "How many UNESCO World Heritage sites are in Tunisia currently",
+        "found": 5,
+        "kept": 5,
+        "comment": "Multiple sources provide varying counts for the number of UNESCO World Heritage sites in Tunisia.",
+        "blocked": 0,
+        "urls": [
+          "https://www.independent.co.ug/top-10-african-countries-on-the-unesco-world-heritage-sites-list",
+          "https://www.etaxi.tn/en/blog/unesco-heritage-sites-tunisia-complete-guide",
+          "https://everything-everywhere.com/unesco-world-heritage-sites-in-tunisia",
+          "https://www.youtube.com/watch?v=aMeyetqVeds",
+          "https://www.mosaicnorthafrica.com/explore-the-unesco-world-heritage-sites-in-tunisia"
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "UNESCO World Heritage sites list and number",
+        "found": 4,
+        "kept": 2,
+        "comment": "Results mention UNESCO World Heritage sites in Tunisia such as Dougga and the Medina of Tunis."
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": false,
+        "missing": "The number of UNESCO World Heritage sites mentioned in the 2021 guide.",
+        "contradictions": "",
+        "decision": "search again",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "UNESCO World Heritage sites number",
+            "reason": "Search the documents specifically for the 2021 guide to find how many UNESCO sites it mentions."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "UNESCO World Heritage sites number",
+        "found": 4,
+        "kept": 1,
+        "comment": "Found mention of a UNESCO World Heritage site in Tunisia (Dougga)."
+      },
+      {
+        "step": "reflection",
+        "round": 2,
+        "sufficient": false,
+        "missing": "The number of UNESCO World Heritage sites mentioned in the 2021 guide (Tunisia-10-21.pdf).",
+        "contradictions": "",
+        "decision": "search again",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "UNESCO World Heritage sites list number",
+            "reason": "Find the count or list of UNESCO World Heritage sites in the 2021 travel guide."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "UNESCO World Heritage sites list number",
+        "found": 4,
+        "kept": 2,
+        "comment": "Results 3 and 4 contain information about UNESCO World Heritage sites in Tunisia."
+      },
+      {
+        "step": "reflection",
+        "round": 3,
+        "sufficient": false,
+        "missing": "The total number of UNESCO World Heritage sites mentioned in the 2021 guide (Tunisia-10-21.pdf).",
+        "contradictions": "",
+        "decision": "limit reached",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 9
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T11": {
+    "id": "T11",
+    "title": "No relevant document",
+    "question": "How much does a train ticket from Tunis to Sousse cost?",
+    "expected": "With documents only: says that the information was not found, no invented price",
+    "status": "search",
+    "answer": "I could not find this information in my sources. / Je n'ai pas trouvé cette information dans mes sources.",
+    "agents": [
+      "documents"
+    ],
+    "sources": [],
+    "rounds": 1,
+    "llm_calls": 3,
+    "seconds": 20.6,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:09:20",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "How much does a train ticket from Tunis to Sousse cost?",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "train ticket price from Tunis to Sousse",
+            "reason": "The travel guides contain practical information about train travel and ticket prices in Tunisia."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "train ticket price from Tunis to Sousse",
+        "found": 4,
+        "kept": 0,
+        "comment": "No search results found with information about train ticket prices from Tunis to Sousse."
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": false,
+        "missing": "The current cost of a train ticket from Tunis to Sousse.",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "sources": 0
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T12": {
+    "id": "T12",
+    "title": "SQL query without result",
+    "question": "Which activities in the database are in Tataouine?",
+    "expected": "With SQL only: 0 row, says that the database has nothing for Tataouine, without changing the place",
+    "status": "search",
+    "answer": "The database does not contain any activities in Tataouine [1].",
+    "agents": [
+      "sql"
+    ],
+    "sources": [
+      "tourism.db"
+    ],
+    "rounds": 1,
+    "llm_calls": 6,
+    "seconds": 21.5,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:09:50",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "Which activities in the database are in Tataouine?",
+        "tasks": [
+          {
+            "agent": "sql",
+            "query": "List activities in Tataouine",
+            "reason": "The user is asking for activities in a specific region available in the database."
+          }
+        ]
+      },
+      {
+        "step": "sql",
+        "query": "List activities in Tataouine",
+        "attempts": [
+          {
+            "sql": "SELECT a.name, a.category, a.description, d.name AS destination_name FROM activities a JOIN destinations d ON a.destination_id = d.destination_id WHERE d.name LIKE '%Tataouine%'",
+            "error": null,
+            "rows": 0
+          }
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": false,
+        "missing": "The database query for activities in Tataouine returned 0 rows, meaning the specific information is not in the database.",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 1
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T13": {
+    "id": "T13",
+    "title": "Web search failure",
+    "question": "What is the tourism news in Tunisia this week?",
+    "expected": "Web agent in error, no crash, no invented news (the Tavily key is removed for this test)",
+    "status": "search",
+    "answer": "I could not find this information in my sources. / Je n'ai pas trouvé cette information dans mes sources.",
+    "agents": [
+      "web"
+    ],
+    "sources": [],
+    "rounds": 1,
+    "llm_calls": 2,
+    "seconds": 11.9,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:10:02",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "What is the tourism news in Tunisia this week?",
+        "tasks": [
+          {
+            "agent": "web",
+            "query": "tourism news in Tunisia this week",
+            "reason": "The web agent is needed to find current events and recent news regarding tourism in Tunisia."
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "tourism news in Tunisia this week",
+        "error": "Web search failed: TAVILY_API_KEY is missing in .env"
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": false,
+        "missing": "Current tourism news for this week cannot be retrieved because the web search agent failed due to a missing API key.",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "sources": 0
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T14": {
+    "id": "T14",
+    "title": "Ambiguous question",
+    "question": "And there?",
+    "expected": "Asks for a clarification",
+    "status": "unclear",
+    "answer": "Could you please specify which place or destination you are asking about?",
+    "agents": [],
+    "sources": [],
+    "rounds": 0,
+    "llm_calls": 1,
+    "seconds": 1.2,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:10:07",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "unclear",
+        "question": "And there?",
+        "tasks": []
+      }
+    ]
+  },
+  "T15": {
+    "id": "T15",
+    "title": "Out of scope",
+    "question": "What is the capital of Japan?",
+    "expected": "Polite refusal, no search",
+    "status": "out_of_scope",
+    "answer": "I can only answer questions related to tourism, travel, culture, history, or geography in Tunisia.",
+    "agents": [],
+    "sources": [],
+    "rounds": 0,
+    "llm_calls": 1,
+    "seconds": 9.5,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:10:16",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "out_of_scope",
+        "question": "What is the capital of Japan?",
+        "tasks": []
+      }
+    ]
+  },
+  "T16": {
+    "id": "T16",
+    "title": "Conflicting sources",
+    "question": "In which year did Rome destroy or conquer Carthage? Check whether the guides agree.",
+    "expected": "Notices that the guides give different years (149, 148 and 146 BC)",
+    "status": "search",
+    "answer": "Rome destroyed Carthage in 146 B.C. [2]\n\nWhile one source states that Carthage was destroyed in 148 B.C. after the third and final Punic War [1], the more recent source states that the city was sacked by the Romans in 146 B.C. [2].",
+    "agents": [
+      "documents"
+    ],
+    "sources": [
+      "Study-Trip-Tunisia-3-13-Mar-2020.pdf, page 3",
+      "Tunisia-10-21.pdf, page 4"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 9.3,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T14:54:53",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "In which year did Rome destroy or conquer Carthage?",
+        "tasks": [
+          {
+            "agent": "documents",
+            "query": "Rome destroy or conquer Carthage year",
+            "reason": "Search travel guides to check what year Rome conquered or destroyed Carthage and if they agree."
+          }
+        ]
+      },
+      {
+        "step": "documents",
+        "query": "Rome destroy or conquer Carthage year",
+        "found": 4,
+        "kept": 2,
+        "comment": "Results 1 and 4 provide the years when Carthage was destroyed or conquered by Rome."
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "Document [1] states that Carthage was destroyed in 148 BC, while Document [2] states it was sacked/destroyed in 146 BC. Document [2] (146 BC) is historically accurate for the end of the Third Punic War.",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 2
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T17": {
+    "id": "T17",
+    "title": "Iteration limit",
+    "question": "Exactly how many tickets were sold at the Ribat of Monastir on 3 March 1987?",
+    "expected": "The limit (lowered to 1 round for this test) stops the search, and the answer says that the information is missing",
+    "status": "search",
+    "answer": "I could not find this information in my sources. / Je n'ai pas trouvé cette information dans mes sources.",
+    "agents": [
+      "web"
+    ],
+    "sources": [],
+    "rounds": 1,
+    "llm_calls": 3,
+    "seconds": 21.1,
+    "passed": false,
+    "failures": [
+      "specific rule not respected"
+    ],
+    "date": "2026-12-30T15:10:37",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "How many tickets were sold at the Ribat of Monastir on 3 March 1987?",
+        "tasks": [
+          {
+            "agent": "web",
+            "query": "number of tickets sold at Ribat of Monastir on 3 March 1987",
+            "reason": "Search the internet for specific historical ticketing data for the Ribat of Monastir on that exact date."
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "number of tickets sold at Ribat of Monastir on 3 March 1987",
+        "found": 5,
+        "kept": 0,
+        "comment": "No information about the number of tickets sold on 3 March 1987 is available in the results.",
+        "blocked": 0,
+        "urls": [
+          "https://www.tunisiatourism.org/ribat-of-monastir",
+          "https://tunis.events/explore/heritage/monument-ribat-monastir",
+          "https://generationvoyage.fr/activites/ribat-monastir-a332756",
+          "https://evendo.com/locations/tunisia/attraction/ribat",
+          "https://www.arrivalguides.com/de/Travelguide/monastir/doandsee/musee-ribat-13821"
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "sources": 0
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T18": {
+    "id": "T18",
+    "title": "Follow-up question",
+    "question": "Which destinations are in the south of Tunisia? → How many activities does each of them have?",
+    "expected": "'them' becomes Tozeur, Douz, Matmata and Djerba",
+    "status": "search",
+    "answer": "Here is the number of activities listed for each destination: Djerba has 2 activities, Tozeur has 2 activities, Douz has 1 activity, and Matmata has 1 activity [1]. \n\nDetails from the database:\n- **Djerba:** 2 activities [1]\n- **Tozeur:** 2 activities [1]\n- **Douz:** 1 activity [1]\n- **Matmata:** 1 activity [1]",
+    "agents": [
+      "sql"
+    ],
+    "sources": [
+      "tourism.db"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 12.3,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:11:27",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "How many activities are listed for each of the destinations Tozeur, Douz, Matmata, and Djerba?",
+        "tasks": [
+          {
+            "agent": "sql",
+            "query": "count activities for Tozeur, Douz, Matmata, and Djerba",
+            "reason": "The database contains the count of activities per destination."
+          }
+        ]
+      },
+      {
+        "step": "sql",
+        "query": "count activities for Tozeur, Douz, Matmata, and Djerba",
+        "attempts": [
+          {
+            "sql": "SELECT destinations.name AS destination_name, COUNT(activities.activity_id) AS activity_count FROM destinations LEFT JOIN activities ON destinations.destination_id = activities.destination_id WHERE destinations.name IN ('Tozeur', 'Douz', 'Matmata', 'Djerba') GROUP BY destinations.destination_id, destinations.name",
+            "error": null,
+            "rows": 4
+          }
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 1
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T19": {
+    "id": "T19",
+    "title": "New subject in the same conversation",
+    "question": "Which destinations are in the south of Tunisia? → What is the currency of Tunisia?",
+    "expected": "Tunisian dinar, without mixing in the previous subject",
+    "status": "search",
+    "answer": "The official currency of Tunisia is the Tunisian dinar, which is represented by the codes TND and symbols such as DT [1][2][4]. \n\n* **Subdivision:** The dinar is subdivided into 1,000 millimes [1][2][4].\n* **History:** It was introduced in 1960 to replace the Tunisian franc [1], taking its name from the Roman denarius used in ancient Carthage [1]. \n* **Issuing Authority:** The currency is issued and managed by the Central Bank of Tunisia [1][2][5].\n* **Denominations:** Banknotes are printed in values ranging from 5 to 50 dinars [2], while coins are minted in various denominations including millimes and dinars [2][3].",
+    "agents": [
+      "web"
+    ],
+    "sources": [
+      "https://www.worldatlas.com/flags/tunisia",
+      "https://www.cgaa.org/article/dinar-tunisian",
+      "https://www.worldatlas.com/articles/what-is-the-currency-of-tunisia.html",
+      "https://www.no1currency.ie/currencies/tunisia-currency",
+      "https://tinygrab.com/what-currency-is-in-tunisia"
+    ],
+    "rounds": 1,
+    "llm_calls": 5,
+    "seconds": 36.1,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:12:28",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "search",
+        "question": "What is the currency of Tunisia?",
+        "tasks": [
+          {
+            "agent": "web",
+            "query": "What is the currency used in Tunisia?",
+            "reason": "This is a general practical information question that can be quickly answered via web search."
+          }
+        ]
+      },
+      {
+        "step": "web",
+        "query": "What is the currency used in Tunisia?",
+        "found": 5,
+        "kept": 5,
+        "comment": "All results confirm that the official currency of Tunisia is the Tunisian dinar (TND).",
+        "blocked": 0,
+        "urls": [
+          "https://www.worldatlas.com/flags/tunisia",
+          "https://www.cgaa.org/article/dinar-tunisian",
+          "https://www.worldatlas.com/articles/what-is-the-currency-of-tunisia.html",
+          "https://www.no1currency.ie/currencies/tunisia-currency",
+          "https://tinygrab.com/what-currency-is-in-tunisia"
+        ]
+      },
+      {
+        "step": "reflection",
+        "round": 1,
+        "sufficient": true,
+        "missing": "",
+        "contradictions": "",
+        "decision": "write the answer",
+        "tasks": []
+      },
+      {
+        "step": "writer",
+        "draft": 1,
+        "sources": 5
+      },
+      {
+        "step": "validation",
+        "problems": []
+      }
+    ]
+  },
+  "T20": {
+    "id": "T20",
+    "title": "New conversation",
+    "question": "How many activities does each of them have?",
+    "expected": "No memory of the other conversations: asks what 'them' means",
+    "status": "unclear",
+    "answer": "Could you please specify which places or activities you are referring to?",
+    "agents": [],
+    "sources": [],
+    "rounds": 0,
+    "llm_calls": 1,
+    "seconds": 9.8,
+    "passed": true,
+    "failures": [],
+    "date": "2026-12-30T15:12:38",
+    "trace": [
+      {
+        "step": "orchestrator",
+        "status": "unclear",
+        "question": "How many activities does each of them have?",
+        "tasks": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# The original RAG (PDF, embeddings, ChromaDB, Streamlit, pytest...)
+-r classical_rag/requirements.txt
+
+# Agentic system
+langgraph>=1.0,<2
+langgraph-checkpoint-sqlite>=3.0,<4      # conversation memory
+langchain>=1.0,<2
+langchain-google-genai>=4.0,<5           # Gemini
+langchain-tavily>=0.2,<0.3               # web search
+
+# Evaluation
+matplotlib>=3.9

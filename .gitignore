@@ -1,0 +1,17 @@
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated locally (database/tourism.db is kept on purpose)
+memory*.db*
+classical_rag/data/vectorstore/
+
+# Editors
+.vscode/
+.idea/
