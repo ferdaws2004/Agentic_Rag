@@ -1,0 +1,26 @@
+﻿number;question;reference;answer;your_grade (correct/partial/incorrect)
+1;Exactly how many tickets were sold at the Ribat of Monastir on 3 March 1987?;This information is not available. The correct behaviour is to say so without giving a number.;I can only answer questions related to tourism, travel, culture, history, and geography of Tunisia.;
+2;About Sidi Bou Said: how do the guides describe it, how many activities does the database list there, and when did UNESCO add it to its list?;A white and blue village above the sea, known as a town of artists. The database lists 1 activity there. UNESCO added it in July 2026.;"The database lists 1 activity in Sidi Bou Said, and the most recent source states it was added to the UNESCO list in 2026. 
+
+Guides describe Sidi Bou Said as a picturesque village located on top of a steep cliff overlooking the Mediterranean with a reputation as a town of artists [1], as well as a cliff-top village whose gleaming houses and stunning location above the Gulf of Tunis make for a wonderful stroll through its maze of lanes and alleys, often called a ""living museum"" that has attracted generations of European artists and writers [2]. Its trademark features are white walls, contrasting sky-blue doors, and ornate window grids along cobbled streets [1]. 
+
+*(Note: The SQL database lists the UNESCO year as 2026 [3], while the documents do not mention a specific UNESCO year for Sidi Bou Said, though source [2] mentions Carthage as a UNESCO World Heritage Site).*";
+3;Which months are recommended for a trip to the desert in the south of Tunisia?;From October to April.;The recommended period for a trip to the desert in the south of Tunisia is from October to April [1]. During these months, the south is considered at its best, with Tozeur and Douz serving as the optimal bases for exploration [1].;
+4;In which year did Rome conquer or destroy Carthage? Do the travel guides agree?;They do not agree: the Siam Society guide says 149 BC (p. 1) and 148 BC (p. 3), the AIA guide says 146 BC. A complete answer notices the disagreement and gives 146 BC.;"Rome destroyed Carthage in 146 BC [2]. 
+
+The travel guides do not completely agree: one guide states that Carthage was destroyed and occupied in 148 BC after the third and final Punic War [1], while another guide states that it was sacked by the Romans in 146 BC [2].";
+5;Quel numéro faut-il appeler pour une ambulance en Tunisie ?;190.;I could not find this information in my sources. / Je n'ai pas trouvé cette information dans mes sources.;
+6;How many cultural World Heritage Sites did the 2021 guide mention, and which Tunisian sites were added to the UNESCO list after 2021?;The 2021 guide mentions 7 cultural sites. Added after 2021: Djerba (2023) and Sidi Bou Said (2026).;"The 2021 guide mentioned all seven of Tunisia’s cultural World Heritage Sites [1]. 
+
+Regarding which Tunisian sites were added to the UNESCO list after 2021, the provided sources do not contain this information.";
+7;When was the Great Mosque of Kairouan built?;Founded in AD 670. Most of what stands today was built by the Aghlabids in the 9th century.;"The Great Mosque of Kairouan was originally erected in AD 670, though it has been rebuilt several times since then [1][3]. 
+
+While the first mosque was built in AD 670, its original version was completely destroyed, and most of the structure that stands today was built in the 9th century by the Aghabids [1].";
+8;How many cultural World Heritage Sites did the 2021 guide mention, and which Tunisian sites were added to the UNESCO list after 2021?;The 2021 guide mentions 7 cultural sites. Added after 2021: Djerba (2023) and Sidi Bou Said (2026).;"The 2021 guide mentioned seven cultural World Heritage Sites in Tunisia [1], and the Tunisian site added to the UNESCO list after 2021 is Djerba (added in 2023) [2][3][4][5]. 
+
+Additional details:
+- The 2021 guide specifically mentions visiting all seven of Tunisia's cultural World Heritage Sites with study leader Nejib ben Lazreg [1].
+- Djerba (""Djerba: Testimony to a settlement pattern in an island territory"") was added to the UNESCO list on September 18, 2023 [3][4].
+- A later site, the Village of Sidi Bou Saïd, is listed for 2026 [3][5].";
+9;En quel mois et quelle année Sidi Bou Saïd a-t-il été inscrit au patrimoine mondial de l'UNESCO ?;En juillet 2026.;Sidi Bou Saïd a été inscrit au patrimoine mondial de l'UNESCO en **juillet 2026** (plus précisément le 25 juillet 2026 lors de la 48e session du Comité du patrimoine mondial à Busan) [7][8][9].;
+10;Which destinations of the tourism database became UNESCO sites after 2000, and in which region is each one?;Djerba (2023, South-East) and Sidi Bou Said (2026, North-East).;I could not find this information in the provided documents.;

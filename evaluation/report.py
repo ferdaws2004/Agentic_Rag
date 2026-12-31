@@ -2,6 +2,7 @@
 import csv
 import json
 import random
+import statistics
 
 import matplotlib
 
@@ -9,10 +10,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 
+from evaluation.judge import is_graded, to_verify
 from evaluation.run import QUESTIONS_FILE, RESULTS_FILE, load
 from evaluation.systems import CONFIGURATIONS
 
 OUT = RESULTS_FILE.parent
+REVIEW_FILE = QUESTIONS_FILE.parent / "manual_review.json"  # grades corrected by a person, with the reason
 TYPES = ["documents", "sql", "web", "combined"]
 POINTS = {"correct": 1, "partial": 0.5, "incorrect": 0}
 BLUE, GREY, INK, MUTED, GRID = "#257de0", "#8c8c8c", "#191919", "#666666", "#e7e7e7"
@@ -39,6 +42,7 @@ def summarize(rows):
         "reliability": mean(100 * reliable(r) for r in rows),
         "hallucinations": mean(100 * bool(r["grade"]["unsupported_claims"]) for r in rows),
         "seconds": mean(r["seconds"] for r in rows),
+        "median": statistics.median(r["seconds"] for r in rows) if rows else None,
         "calls": mean(len(r["usage"]) for r in rows),
         "input": mean(tokens(r, "input_tokens") for r in rows),
         "output": mean(tokens(r, "output_tokens") for r in rows),
@@ -50,6 +54,7 @@ def summarize(rows):
 COLUMNS = [("n", "Questions", "{:.0f}"), ("accuracy", "Exactitude (%)", "{:.0f}"), ("relevance", "Pertinence (/5)", "{:.1f}"),
            ("quality", "Qualité (/5)", "{:.1f}"), ("reliability", "Fiabilité (%)", "{:.0f}"),
            ("hallucinations", "Réponses avec hallucination (%)", "{:.0f}"), ("seconds", "Temps moyen (s)", "{:.1f}"),
+           ("median", "Temps médian (s)", "{:.1f}"),
            ("calls", "Appels LLM", "{:.1f}"), ("input", "Tokens entrée", "{:.0f}"), ("output", "Tokens sortie", "{:.0f}"),
            ("tokens", "Tokens / question", "{:.0f}"), ("total_tokens", "Tokens au total", "{:.0f}")]
 
@@ -108,9 +113,31 @@ def heatmap(matrix, labels, path):
     plt.close(fig)
 
 
+def manual_review(rows, common, label) -> list[str]:
+    """The judge's grades stay in the tables above. Here: the same measures after the corrections of a person."""
+    corrections = load(REVIEW_FILE, {})
+    lines, details = [], []
+    for name in rows:
+        before = summarize([rows[name][q] for q in common])
+        after = []
+        for q in common:
+            r, fix = rows[name][q], corrections.get(f"{name}/{q}")
+            if fix:
+                details.append(f"- {label(name)}, {q} : {r['grade']['accuracy']} → {fix['accuracy']}, "
+                               f"affirmations non justifiées {len(r['grade']['unsupported_claims'])} → {len(fix['unsupported_claims'])}. {fix['reason']}")
+                r = r | {"grade": r["grade"] | {k: fix[k] for k in ("accuracy", "unsupported_claims")}}
+            after.append(r)
+        after = summarize(after)
+        lines.append([label(name)] + [f"{before[k]:.0f} → {after[k]:.0f}" for k in ("accuracy", "reliability", "hallucinations")])
+    if not details:
+        return []
+    return ["## Après vérification manuelle", "", "Note du juge → note corrigée.", "",
+            table(["Configuration", "Exactitude (%)", "Fiabilité (%)", "Réponses avec hallucination (%)"], lines), "", *details, ""]
+
+
 def main() -> None:
     questions = {q["id"]: q for q in load(QUESTIONS_FILE, [])}
-    results = {k: r for k, r in load(RESULTS_FILE, {}).items() if "grade" in r}
+    results = {k: r for k, r in load(RESULTS_FILE, {}).items() if is_graded(r)}
     rows = {name: {k.split("/")[1]: r for k, r in results.items() if k.split("/")[0] == name} for name in CONFIGURATIONS}
     rows = {name: r for name, r in rows.items() if r}
     if not rows:
@@ -149,6 +176,11 @@ def main() -> None:
               "## Détail par question", "",
               table(["Question"] + [label(n) for n in rows], [[f"{q} ({questions[q]['type']})"] + [
                   rows[n][q]["grade"]["accuracy"] for n in rows] for q in common]), "",
+              *manual_review(rows, common, label),
+              "## Notes à vérifier à la main", "",
+              "Le juge et le contrôle automatique des faits clés sont en désaccord sur ces réponses :", "",
+              "\n".join(f"- {label(n)}, {q} : jugée {rows[n][q]['grade']['accuracy']}" for n in rows for q in common
+                        if to_verify(rows[n][q])) or "Aucune.", "",
               "## Définitions", "",
               "- Exactitude : correct = 1, partiel = 0,5, incorrect = 0, par rapport à la réponse de référence.",
               "- Fiabilité : réponse correcte ou aveu honnête, sans affirmation non justifiée.",

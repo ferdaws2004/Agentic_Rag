@@ -1,0 +1,44 @@
+{
+  "agentic_all/Q10": {
+    "accuracy": "correct",
+    "unsupported_claims": [],
+    "reason": "Les 2 destinations et leurs régions sont justes. La question ne demandait pas les années. La même réponse a été jugée correcte pour « documents + SQL »."
+  },
+  "agentic_all/Q11": {
+    "accuracy": "partial",
+    "unsupported_claims": [
+      "Sfax est un site récemment inscrit"
+    ],
+    "reason": "Le nombre 10 est juste, mais Sfax n'est pas un site inscrit. Une seule des deux affirmations signalées est dans la réponse."
+  },
+  "agentic_docs_web/Q11": {
+    "accuracy": "partial",
+    "unsupported_claims": [],
+    "reason": "Répond « 8, 9 ou 10 selon la source » sans conclure que 10 est le nombre actuel."
+  },
+  "agentic_docs_sql/Q10": {
+    "accuracy": "correct",
+    "unsupported_claims": [],
+    "reason": "Le juge a pris un numéro de citation pour une affirmation."
+  },
+  "agentic_docs_sql/Q11": {
+    "accuracy": "correct",
+    "unsupported_claims": [],
+    "reason": "Le juge a pris un numéro de citation pour une affirmation."
+  },
+  "agentic_docs_sql/Q12": {
+    "accuracy": "partial",
+    "unsupported_claims": [],
+    "reason": "Dire que le mois manque dans les sources est honnête, ce n'est pas une hallucination."
+  },
+  "single_agent/Q08": {
+    "accuracy": "correct",
+    "unsupported_claims": [],
+    "reason": "Le juge a pris un numéro de citation pour une affirmation."
+  },
+  "single_agent/Q10": {
+    "accuracy": "correct",
+    "unsupported_claims": [],
+    "reason": "Le juge a pris un numéro de citation pour une affirmation."
+  }
+}

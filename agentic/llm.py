@@ -8,6 +8,7 @@ from langchain.chat_models import init_chat_model
 from agentic import settings  # loads .env
 
 DEFAULT_LLM = "google_genai:gemini-3.5-flash-lite"
+TIMEOUT = 30  # seconds, for one try. The library tries up to 6 times
 
 # Added to every prompt that contains retrieved content (protection against prompt injection)
 UNTRUSTED_RULE = (
@@ -16,9 +17,16 @@ UNTRUSTED_RULE = (
 )
 
 
+def connect(name: str, **options):
+    """Gemini has no time limit by default: without one, a lost connection would block the program forever."""
+    if name.startswith("google_genai:"):
+        options = {"timeout": TIMEOUT} | options
+    return init_chat_model(name, **options)
+
+
 @lru_cache
 def get_llm():
-    return init_chat_model(os.getenv("AGENT_LLM", DEFAULT_LLM))
+    return connect(os.getenv("AGENT_LLM", DEFAULT_LLM))
 
 
 def _usage(step: str, message, start: float) -> dict:

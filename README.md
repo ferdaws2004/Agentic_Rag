@@ -77,13 +77,38 @@ Les requêtes générées sont protégées par plusieurs barrières : `SELECT` u
 
 `agentic/single_agent.py` contient l'architecture alternative : un seul agent avec les trois outils. Elle se choisit dans la barre latérale de l'application et participe aux expériences.
 
+### Bonus : serveur MCP
+
+`mcp_server.py` publie les trois outils avec le protocole **MCP** (Model Context Protocol). Une autre application peut donc les utiliser sans connaître notre code.
+
+| Outil MCP | Rôle |
+|---|---|
+| `search_guides` | Recherche dans les guides PDF |
+| `query_database` | Requête `SELECT` sur la base, avec les mêmes protections que l'agent SQL |
+| `search_tourism_web` | Recherche Web |
+
+Démonstration : `python mcp_demo.py`. Ce client démarre le serveur, demande la liste des outils, les appelle, puis vérifie qu'une requête `DELETE` est refusée.
+
+Pour connecter un client MCP (Claude Desktop par exemple), ajoutez à sa configuration, avec vos chemins :
+
+```json
+{
+  "mcpServers": {
+    "tunisia-tourism": {
+      "command": "C:\\chemin\\Agentic_Rag\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\chemin\\Agentic_Rag\\mcp_server.py"]
+    }
+  }
+}
+```
+
 ## 2. Installation (Windows / PowerShell)
 
 Prérequis : **Python 3.11 ou plus récent** et **[Ollama](https://ollama.com/download)** lancé (il calcule les embeddings).
 
 ```powershell
-git clone https://github.com/ferdaws2004/Agentic_RAG_Tunisie.git
-cd Agentic_RAG_Tunisie
+git clone https://github.com/ferdaws2004/Agentic_Rag.git
+cd Agentic_Rag
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -139,11 +164,32 @@ python -m evaluation.report      # tableaux et graphiques dans results/
 
 Toutes les configurations utilisent le même LLM, le même index et le même Top-K. Un second modèle note les réponses par rapport à des réponses de référence (`evaluation/questions.json`).
 
+### Résultats (30 et 31/12/2026, 15 questions, 90 réponses)
+
+| Configuration | Exactitude | Hallucination | Temps moyen | Appels LLM | Tokens / question |
+|---|---|---|---|---|---|
+| RAG classique | 50 % | 0 % | 6,4 s | 1,0 | 952 |
+| Agentic, documents | 57 % | 0 % | 14,5 s | 4,5 | 3 066 |
+| Agentic, documents + SQL | 83 % | 27 % → 7 % | 14,4 s | 5,3 | 3 157 |
+| Agentic, documents + Web | 80 % → 77 % | 0 % | 13,7 s | 5,5 | 6 927 |
+| Agentic, 3 sources | 93 % → 97 % | 13 % → 7 % | 17,2 s | 5,6 | 5 462 |
+| Single-Agent, 3 sources (bonus) | 100 % | 27 % → 13 % | 6,9 s | 2,4 | 4 017 |
+
+« A → B » : note du juge, puis note après vérification manuelle (`evaluation/manual_review.json`).
+
+- Sur les 7 questions documentaires, les deux systèmes ont 100 % d'exactitude, mais l'agentique coûte 3,2 fois plus de tokens. Le gain vient des nouvelles sources.
+- Avec 15 questions et une seule exécution, ces chiffres sont des indications, pas des preuves statistiques.
+
+![Mesures](results/experiments_metrics.png)
+
+Détails : `results/experiments.md`.
+
 ## 6. Structure
 
 ```
 ├── app.py                 interface Streamlit
 ├── ask.py                 version terminal
+├── mcp_server.py          bonus : outils publiés avec MCP (démonstration : mcp_demo.py)
 ├── agentic/               système agentique : graphe, agents, outils, garde-fous
 ├── classical_rag/         RAG d'origine, inchangé
 ├── database/              schema.sql, seed.sql, create_db.py, tourism.db

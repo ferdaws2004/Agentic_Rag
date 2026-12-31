@@ -8,5 +8,8 @@ langchain>=1.0,<2
 langchain-google-genai>=4.0,<5           # Gemini
 langchain-tavily>=0.2,<0.3               # web search
 
+# Bonus: MCP server
+mcp>=2.0,<3
+
 # Evaluation
 matplotlib>=3.9

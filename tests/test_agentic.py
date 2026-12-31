@@ -2,6 +2,8 @@
 
 The LLM is replaced by a scripted one, so we can check that OUR code controls the execution.
 """
+import asyncio
+
 import pytest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage
@@ -12,6 +14,9 @@ from agentic.agents.reflection import MAX_ROUNDS
 from agentic.assistant import Assistant
 from agentic.guardrails import looks_like_injection, wrap_data
 from agentic.tools.sql import run_sql
+from evaluation import judge
+from mcp import Client
+from mcp_server import server
 
 
 # ---------- SQL security ----------
@@ -193,3 +198,32 @@ def test_single_agent_survives_a_wrong_tool_call(monkeypatch):
     result = single_module.SingleAgent().ask("How many regions?", "test", on_step=steps.append)
     assert result["answer"] == "Six [1]." and steps == ["sql"]
     assert [e["step"] for e in result["trace"]] == ["tool_error", "sql"]
+
+
+# ---------- Evaluation ----------
+def test_not_found_is_never_graded_correct(monkeypatch):
+    """The first version of the judge accepted a refusal as a correct answer."""
+    lenient = judge.Grade(given="nothing", abstained=True, unsupported_claims=[], comment="", accuracy="correct", relevance=5, quality=5)
+    monkeypatch.setattr(judge, "get_judge", lambda: type("Fake", (), {"invoke": lambda self, messages: lenient})())
+    answerable = {"question": "q", "reference": "North-East, 9", "facts": [["north-east"], ["9"]]}
+    grade = judge.grade(answerable, "Not found.", [])
+    assert grade["accuracy"] == "incorrect" and grade["facts_found"] is False
+    assert judge.grade(answerable | {"facts": []}, "Not found.", [])["accuracy"] == "correct"
+
+
+def test_key_facts_ignore_citation_numbers():
+    question = {"facts": [["9", "nine"]]}
+    assert not judge.facts_found(question, "Many activities [9].")
+    assert judge.facts_found(question, "It has nine activities [1].")
+
+
+# ---------- MCP server ----------
+def test_mcp_server_publishes_protected_tools():
+    async def use_server():
+        async with Client(server) as client:
+            names = {tool.name for tool in (await client.list_tools()).tools}
+            result = await client.call_tool("query_database", {"sql": "DROP TABLE regions"})
+            return names, result.content[0].text
+    names, answer = asyncio.run(use_server())
+    assert names == {"search_guides", "query_database", "search_tourism_web"}
+    assert "Refused" in answer
