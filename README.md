@@ -151,9 +151,9 @@ python -m pytest tests -q            # tests automatiques, sans LLM ni Internet
 python -m tests.functional.run       # 20 scénarios fonctionnels avec le vrai LLM
 ```
 
-Résultats fonctionnels du 30/12/2026 : **18 réussis sur 20**, voir `results/`.
+Résultats fonctionnels : **19 réussis sur 20**, voir `results/` (18 sur 20 le 30/12/2026, puis T17 réussi le 31/12 après correction du code).
 - **T10** : résultat instable. Le LLM formule sa recherche différemment à chaque exécution et certains sites Web sont périmés.
-- **T17** : la réponse était juste, mais la réflexion avait jugé « suffisante » une recherche vide. Le code a ensuite été corrigé.
+- **T17** : la réponse était juste, mais la réflexion avait jugé « suffisante » une recherche vide. Le code a été corrigé, puis le test a réussi.
 
 ## 5. Comparaison RAG classique et Agentic RAG
 
