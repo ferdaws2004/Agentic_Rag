@@ -1,54 +1,54 @@
-# Assistant Agentic RAG multi-sources : tourisme en Tunisie
+# Multi-source Agentic RAG assistant: tourism in Tunisia
 
-Projet du module **Prompt Engineering & Agentic IA** (5ème année Génie Informatique DS, AU 2026/2027).
+Project for the **Prompt Engineering & Agentic IA** module (5th year, Computer Science Engineering, Data Science, 2026/2027).
 
-L'assistant répond aux questions sur le tourisme en Tunisie à partir de **trois sources** : des guides PDF, une base SQL et le Web. Un orchestrateur choisit les agents utiles, évalue leurs résultats, relance une recherche si nécessaire et cite ses sources.
+The assistant answers questions about tourism in Tunisia from **three sources**: PDF guides, a SQL database and the web. An orchestrator chooses the useful agents, evaluates their results, searches again if necessary and cites its sources.
 
-Ce projet prolonge un [RAG classique](https://github.com/ferdaws2004/MiniProjet_RAG), conservé sans modification dans `classical_rag/`. Il sert de source documentaire et de référence pour la comparaison.
+This project extends a [classical RAG](https://github.com/ferdaws2004/MiniProjet_RAG), kept unchanged in `classical_rag/`. It provides the document source and the baseline for the comparison.
 
-## 1. Architecture multi-agent
+## 1. Multi-agent architecture
 
 ```mermaid
 flowchart TD
-    Q([Question]) --> G[Garde-fou]
-    G -- bloquée --> F([Réponse])
-    G --> O[Orchestrateur]
-    O -- hors sujet ou ambiguë --> F
-    O --> D[Agent documents<br/>ChromaDB]
-    O --> S[Agent SQL<br/>SQLite, lecture seule]
-    O --> W[Agent Web<br/>Tavily]
-    D --> R{Réflexion}
+    Q([Question]) --> G[Guardrail]
+    G -- blocked --> F([Answer])
+    G --> O[Orchestrator]
+    O -- out of scope or ambiguous --> F
+    O --> D[Document agent<br/>ChromaDB]
+    O --> S[SQL agent<br/>SQLite, read-only]
+    O --> W[Web agent<br/>Tavily]
+    D --> R{Reflection}
     S --> R
     W --> R
-    R -- "insuffisant (3 tours max.)" --> D
-    R -- insuffisant --> S
-    R -- insuffisant --> W
-    R -- suffisant --> E[Rédaction]
+    R -- "insufficient (3 rounds max.)" --> D
+    R -- insufficient --> S
+    R -- insufficient --> W
+    R -- sufficient --> E[Writer]
     E --> V{Validation}
-    V -- "problème (1 correction max.)" --> E
+    V -- "problem (1 correction max.)" --> E
     V -- correct --> F
 ```
 
-L'orchestrateur lance seulement les agents nécessaires, en parallèle s'il y en a plusieurs.
+The orchestrator starts only the agents it considers necessary, in parallel when there are several.
 
-| Rôle | Fichier | Fonctionnement |
+| Role | File | How it works |
 |---|---|---|
-| Orchestrateur | `agentic/agents/orchestrator.py` | Le LLM comprend la question, choisit les agents et écrit leurs requêtes |
-| Agent documents | `agentic/agents/documents.py` | Utilise le retriever du RAG d'origine, garde les passages utiles avec leur page |
-| Agent SQL | `agentic/agents/sql.py` | Écrit une requête `SELECT`, la corrige en cas d'erreur (3 essais max.) |
-| Agent Web | `agentic/agents/web.py` | Cherche avec Tavily, garde les pages utiles avec leur URL |
-| Réflexion | `agentic/agents/reflection.py` | Juge les preuves, détecte les manques et les contradictions, relance les agents |
-| Rédaction et validation | `agentic/agents/writer.py` | Écrit la réponse avec citations, puis les vérifie |
-| Graphe LangGraph | `agentic/graph.py`, `agentic/state.py` | Nœuds, transitions conditionnelles et état partagé |
-| Mémoire | `agentic/assistant.py` | Checkpointer SQLite, une conversation par `thread_id` |
-| Garde-fous | `agentic/guardrails.py` | Questions invalides, injections de prompt, contenu externe isolé |
+| Orchestrator | `agentic/agents/orchestrator.py` | The LLM understands the question, chooses the agents and writes their queries |
+| Document agent | `agentic/agents/documents.py` | Uses the retriever of the original RAG, keeps the useful passages with their page |
+| SQL agent | `agentic/agents/sql.py` | Writes a `SELECT` query and corrects it after an error (3 attempts max.) |
+| Web agent | `agentic/agents/web.py` | Searches with Tavily, keeps the useful pages with their URL |
+| Reflection | `agentic/agents/reflection.py` | Judges the evidence, detects gaps and contradictions, calls the agents again |
+| Writer and validation | `agentic/agents/writer.py` | Writes the answer with citations, then checks them |
+| LangGraph graph | `agentic/graph.py`, `agentic/state.py` | Nodes, conditional edges and shared state |
+| Memory | `agentic/assistant.py` | SQLite checkpointer, one conversation per `thread_id` |
+| Guardrails | `agentic/guardrails.py` | Invalid questions, prompt injections, isolated external content |
 
-### Base de données
+### Database
 
 ```mermaid
 erDiagram
-    REGIONS ||--o{ DESTINATIONS : contient
-    DESTINATIONS ||--o{ ACTIVITIES : propose
+    REGIONS ||--o{ DESTINATIONS : contains
+    DESTINATIONS ||--o{ ACTIVITIES : offers
     REGIONS {
         int region_id PK
         text name
@@ -71,32 +71,32 @@ erDiagram
     }
 ```
 
-Les requêtes générées sont protégées par plusieurs barrières : `SELECT` uniquement, base ouverte en lecture seule, contrôle de chaque opération par SQLite (`set_authorizer`), 50 lignes et 2 secondes au maximum.
+Several barriers protect the database from generated queries: `SELECT` only, database opened in read-only mode, every operation checked by SQLite (`set_authorizer`), 50 rows and 2 seconds at most.
 
-### Bonus : architecture Single-Agent
+### Bonus: Single-Agent architecture
 
-`agentic/single_agent.py` contient l'architecture alternative : un seul agent avec les trois outils. Elle se choisit dans la barre latérale de l'application et participe aux expériences.
+`agentic/single_agent.py` contains the alternative architecture: a single agent with the three tools. It can be selected in the sidebar of the application and is included in the experiments.
 
-### Bonus : serveur MCP
+### Bonus: MCP server
 
-`mcp_server.py` publie les trois outils avec le protocole **MCP** (Model Context Protocol). Une autre application peut donc les utiliser sans connaître notre code.
+`mcp_server.py` exposes the three tools through **MCP** (Model Context Protocol), so another application can use them without knowing our code.
 
-| Outil MCP | Rôle |
+| MCP tool | Role |
 |---|---|
-| `search_guides` | Recherche dans les guides PDF |
-| `query_database` | Requête `SELECT` sur la base, avec les mêmes protections que l'agent SQL |
-| `search_tourism_web` | Recherche Web |
+| `search_guides` | Searches the PDF guides |
+| `query_database` | Runs a `SELECT` query on the database, with the same protections as the SQL agent |
+| `search_tourism_web` | Searches the web |
 
-Démonstration : `python mcp_demo.py`. Ce client démarre le serveur, demande la liste des outils, les appelle, puis vérifie qu'une requête `DELETE` est refusée.
+Demonstration: `python mcp_demo.py`. This client starts the server, asks for the list of tools, calls them, then checks that a `DELETE` query is refused.
 
-Pour connecter un client MCP (Claude Desktop par exemple), ajoutez à sa configuration, avec vos chemins :
+To connect an MCP client (Claude Desktop, for example), add this to its configuration, with your own paths:
 
 ```json
 {
   "mcpServers": {
     "tunisia-tourism": {
-      "command": "C:\\chemin\\Agentic_Rag\\.venv\\Scripts\\python.exe",
-      "args": ["C:\\chemin\\Agentic_Rag\\mcp_server.py"]
+      "command": "C:\\path\\Agentic_Rag\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\Agentic_Rag\\mcp_server.py"]
     }
   }
 }
@@ -104,7 +104,7 @@ Pour connecter un client MCP (Claude Desktop par exemple), ajoutez à sa configu
 
 ## 2. Installation (Windows / PowerShell)
 
-Prérequis : **Python 3.11 ou plus récent** et **[Ollama](https://ollama.com/download)** lancé (il calcule les embeddings).
+Requirements: **Python 3.11 or later** and **[Ollama](https://ollama.com/download)** running (it computes the embeddings).
 
 ```powershell
 git clone https://github.com/ferdaws2004/Agentic_Rag.git
@@ -115,13 +115,13 @@ python -m pip install -r requirements.txt
 ollama pull nomic-embed-text
 ```
 
-**Clés API** (gratuites) : copiez le modèle, puis écrivez vos clés dans `.env`. Ce fichier n'est jamais publié.
+**API keys** (free): copy the template, then write your keys in `.env`. This file is never published.
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-**Index des documents**, à construire une seule fois :
+**Document index**, to build only once:
 
 ```powershell
 cd classical_rag
@@ -129,78 +129,78 @@ python -m src.vector_store
 cd ..
 ```
 
-**Base SQL** : `database/tourism.db` est fournie. Pour la recréer à partir de `schema.sql` et `seed.sql` :
+**SQL database**: `database/tourism.db` is provided. To recreate it from `schema.sql` and `seed.sql`:
 
 ```powershell
 python database\create_db.py
 ```
 
-## 3. Exécution
+## 3. Running the application
 
 ```powershell
 python -m streamlit run app.py     # interface, http://127.0.0.1:8501
-python ask.py                      # conversation dans le terminal
+python ask.py                      # conversation in the terminal
 ```
 
-Sous chaque réponse, « Sources » montre les pages, requêtes SQL et liens cités. « Détails de l'exécution » montre les agents choisis, leurs requêtes, les décisions de la réflexion, les tokens et le temps.
+The interface labels are in French. Under each answer, "Sources" shows the cited pages, SQL queries and links. "Détails de l'exécution" (execution details) shows the selected agents, their queries, the reflection decisions, the tokens and the time.
 
 ## 4. Tests
 
 ```powershell
-python -m pytest tests -q            # tests automatiques, sans LLM ni Internet
-python -m tests.functional.run       # 20 scénarios fonctionnels avec le vrai LLM
+python -m pytest tests -q            # automatic tests, without LLM or Internet
+python -m tests.functional.run       # 20 functional scenarios with the real LLM
 ```
 
-Résultats fonctionnels : **19 réussis sur 20**, voir `results/` (18 sur 20 le 30/12/2026, puis T17 réussi le 31/12 après correction du code).
-- **T10** : résultat instable. Le LLM formule sa recherche différemment à chaque exécution et certains sites Web sont périmés.
-- **T17** : la réponse était juste, mais la réflexion avait jugé « suffisante » une recherche vide. Le code a été corrigé, puis le test a réussi.
+Functional results: **19 passed out of 20**, see `results/` (18 out of 20 on 30/12/2026, then T17 passed on 31/12 after a correction in the code).
+- **T10**: unstable result. The LLM words its search differently in each run, and some websites are outdated.
+- **T17**: the answer was right, but reflection had judged an empty search "sufficient". The code was corrected, then the test passed.
 
-## 5. Comparaison RAG classique et Agentic RAG
+## 5. Classical RAG and Agentic RAG comparison
 
 ```powershell
-python -m evaluation.run         # 15 questions, 6 configurations, reprend où il s'est arrêté
-python -m evaluation.report      # tableaux et graphiques dans results/
+python -m evaluation.run         # 15 questions, 6 configurations, resumes where it stopped
+python -m evaluation.report      # tables and graphs in results/
 ```
 
-Toutes les configurations utilisent le même LLM, le même index et le même Top-K. Un second modèle note les réponses par rapport à des réponses de référence (`evaluation/questions.json`).
+All configurations use the same LLM, the same index and the same Top-K. A second model grades the answers against reference answers (`evaluation/questions.json`).
 
-### Résultats (30 et 31/12/2026, 15 questions, 90 réponses)
+### Results (30 and 31/12/2026, 15 questions, 90 answers)
 
-| Configuration | Exactitude | Hallucination | Temps moyen | Appels LLM | Tokens / question |
+| Configuration | Accuracy | Hallucination | Mean time | LLM calls | Tokens / question |
 |---|---|---|---|---|---|
-| RAG classique | 50 % | 0 % | 6,4 s | 1,0 | 952 |
-| Agentic, documents | 57 % | 0 % | 14,5 s | 4,5 | 3 066 |
-| Agentic, documents + SQL | 83 % | 27 % → 7 % | 14,4 s | 5,3 | 3 157 |
-| Agentic, documents + Web | 80 % → 77 % | 0 % | 13,7 s | 5,5 | 6 927 |
-| Agentic, 3 sources | 93 % → 97 % | 13 % → 7 % | 17,2 s | 5,6 | 5 462 |
-| Single-Agent, 3 sources (bonus) | 100 % | 27 % → 13 % | 6,9 s | 2,4 | 4 017 |
+| Classical RAG | 50% | 0% | 6.4 s | 1.0 | 952 |
+| Agentic, documents | 57% | 0% | 14.5 s | 4.5 | 3,066 |
+| Agentic, documents + SQL | 83% | 27% → 7% | 14.4 s | 5.3 | 3,157 |
+| Agentic, documents + web | 80% → 77% | 0% | 13.7 s | 5.5 | 6,927 |
+| Agentic, 3 sources | 93% → 97% | 13% → 7% | 17.2 s | 5.6 | 5,462 |
+| Single-Agent, 3 sources (bonus) | 100% | 27% → 13% | 6.9 s | 2.4 | 4,017 |
 
-« A → B » : note du juge, puis note après vérification manuelle (`evaluation/manual_review.json`).
+"A → B": the judge's grade, then the grade after manual review (`evaluation/manual_review.json`).
 
-- Sur les 7 questions documentaires, les deux systèmes ont 100 % d'exactitude, mais l'agentique coûte 3,2 fois plus de tokens. Le gain vient des nouvelles sources.
-- Avec 15 questions et une seule exécution, ces chiffres sont des indications, pas des preuves statistiques.
+- On the 7 document questions, both systems reach 100% accuracy, but the agentic system uses 3.2 times more tokens. The gain comes from the new sources.
+- With 15 questions and a single run, these figures are indications, not statistical proof.
 
-![Mesures](results/experiments_metrics.png)
+![Measurements](results/experiments_metrics.png)
 
-Détails : `results/experiments.md`.
+Details: `results/experiments.md` (in French).
 
 ## 6. Structure
 
 ```
-├── app.py                 interface Streamlit
-├── ask.py                 version terminal
-├── mcp_server.py          bonus : outils publiés avec MCP (démonstration : mcp_demo.py)
-├── agentic/               système agentique : graphe, agents, outils, garde-fous
-├── classical_rag/         RAG d'origine, inchangé
+├── app.py                 Streamlit interface
+├── ask.py                 terminal version
+├── mcp_server.py          bonus: tools exposed through MCP (demonstration: mcp_demo.py)
+├── agentic/               agentic system: graph, agents, tools, guardrails
+├── classical_rag/         original RAG, unchanged
 ├── database/              schema.sql, seed.sql, create_db.py, tourism.db
-├── evaluation/            questions, configurations, juge, rapport
-├── tests/                 tests automatiques et scénarios fonctionnels
-└── results/               résultats mesurés
+├── evaluation/            questions, configurations, judge, report
+├── tests/                 automatic tests and functional scenarios
+└── results/               measured results
 ```
 
-## 7. Limites connues
+## 7. Known limits
 
-- Le LLM n'est pas déterministe : deux exécutions peuvent donner des réponses différentes.
-- L'offre gratuite de Gemini limite le nombre de requêtes par minute et par jour.
-- La base SQL est une petite sélection, pas une liste officielle.
-- Les pages Web peuvent être périmées ou se contredire.
+- The LLM is not deterministic: two runs can give different answers.
+- The free Gemini tier limits the number of requests per minute and per day.
+- The SQL database is a small selection, not an official list.
+- Web pages can be outdated or contradict each other.
